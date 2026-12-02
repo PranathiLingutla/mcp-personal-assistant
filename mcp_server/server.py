@@ -74,6 +74,46 @@ def search_notes(keyword: str) -> str:
 
     return "\n".join(matches)
 
+# Allowed directory for file operations
+DATA_DIR = BASE_DIR / "data"
+
+
+# Tool 6: List files
+@mcp.tool()
+def list_files() -> list[str]:
+    """List all files inside the data directory."""
+    files = []
+
+    for file_path in DATA_DIR.iterdir():
+        if file_path.is_file():
+            files.append(file_path.name)
+
+    return files
+
+
+# Tool 7: Read a file
+@mcp.tool()
+def read_file(filename: str) -> str:
+    """Read a file from the data directory safely."""
+
+    file_path = (DATA_DIR / filename).resolve()
+
+    # Security check: allow files only inside DATA_DIR
+    if file_path.parent != DATA_DIR.resolve():
+        return "Access denied: Cannot read files outside the data directory."
+
+    if not file_path.exists():
+        return "File not found."
+
+    if not file_path.is_file():
+        return "The requested path is not a file."
+
+    try:
+        return file_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return "Unable to read this file as UTF-8 text."
+
+
 
 # Start the server
 if __name__ == "__main__":

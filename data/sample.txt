@@ -1,0 +1,4 @@
+Python is a programming language.
+MCP stands for Model Context Protocol.
+I am building an AI Personal Assistant using Python.
+MCP allows AI applications to interact with external tools.

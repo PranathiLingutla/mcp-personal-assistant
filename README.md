@@ -41,6 +41,26 @@ Successfully tested using MCP Inspector:
 - Searched notes using keywords.
 - Verified persistent note storage.
 
+
+## Phase 2.2: File Management
+
+Implemented file management functionality using MCP tools.
+
+### Implemented Tools
+- `list_files()`: Lists files inside the project's data directory.
+- `read_file(filename)`: Reads the contents of a selected file.
+
+### Security
+- Restricts file reading to the allowed data directory.
+- Prevents directory traversal attempts using paths such as `../README.md`.
+- Handles missing files and non-text files safely.
+
+### Testing
+Successfully tested using MCP Inspector:
+- Listed available files.
+- Read sample.txt successfully.
+- Verified that attempts to access files outside the data directory are denied.
+
 ## Technologies
 - Python 3.12
 - MCP SDK 1.30.0
@@ -63,7 +83,6 @@ mcp-personal-assistant/
 ```
 
 ## Future Improvements
-- File management tools
 - Task management tools
 - MCP resources and prompts
 - AI agent integration using Ollama
