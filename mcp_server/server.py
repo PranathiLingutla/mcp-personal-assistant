@@ -1,4 +1,4 @@
-
+import json
 from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 
@@ -112,6 +112,97 @@ def read_file(filename: str) -> str:
         return file_path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         return "Unable to read this file as UTF-8 text."
+
+
+# Task storage location
+TASKS_FILE = BASE_DIR / "data" / "tasks.json"
+
+
+# Helper function to load tasks
+def load_tasks():
+    """Load tasks from the JSON file."""
+    if not TASKS_FILE.exists():
+        return []
+
+    with TASKS_FILE.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+# Helper function to save tasks
+def save_tasks(tasks):
+    """Save tasks to the JSON file."""
+    with TASKS_FILE.open("w", encoding="utf-8") as file:
+        json.dump(tasks, file, indent=4)
+
+
+# Tool 8: Add a task
+@mcp.tool()
+def add_task(task: str) -> str:
+    """Add a new task."""
+    if not task.strip():
+        return "Task cannot be empty."
+
+    tasks = load_tasks()
+
+    new_id = max((item["id"] for item in tasks), default=0) + 1
+
+    new_task = {
+        "id": new_id,
+        "task": task.strip(),
+        "completed": False
+    }
+
+    tasks.append(new_task)
+    save_tasks(tasks)
+
+    return f"Task added successfully with ID {new_id}."
+
+
+# Tool 9: View all tasks
+@mcp.tool()
+def view_tasks() -> str:
+    """Display all saved tasks."""
+    tasks = load_tasks()
+
+    if not tasks:
+        return "No tasks found."
+
+    return json.dumps(tasks, indent=4)
+
+
+# Tool 10: Complete a task
+@mcp.tool()
+def complete_task(task_id: int) -> str:
+    """Mark a task as completed."""
+    tasks = load_tasks()
+
+    for item in tasks:
+        if item["id"] == task_id:
+            if item["completed"]:
+                return "Task is already completed."
+
+            item["completed"] = True
+            save_tasks(tasks)
+
+            return f"Task {task_id} completed successfully."
+
+    return "Task not found."
+
+
+# Tool 11: Delete a task
+@mcp.tool()
+def delete_task(task_id: int) -> str:
+    """Delete a task using its ID."""
+    tasks = load_tasks()
+
+    for item in tasks:
+        if item["id"] == task_id:
+            tasks.remove(item)
+            save_tasks(tasks)
+
+            return f"Task {task_id} deleted successfully."
+
+    return "Task not found."
 
 
 

@@ -61,6 +61,30 @@ Successfully tested using MCP Inspector:
 - Read sample.txt successfully.
 - Verified that attempts to access files outside the data directory are denied.
 
+
+## Phase 2.3: Task Management
+
+Implemented task management functionality using MCP tools.
+
+### Implemented Tools
+- `add_task(task)`: Adds a new task with a unique ID.
+- `view_tasks()`: Displays all saved tasks.
+- `complete_task(task_id)`: Marks a task as completed.
+- `delete_task(task_id)`: Deletes a task using its ID.
+
+### Storage
+Tasks are stored locally in `data/tasks.json` using JSON format.
+
+### Testing
+Successfully tested using MCP Inspector:
+- Added multiple tasks.
+- Viewed all tasks.
+- Marked tasks as completed.
+- Deleted tasks.
+- Verified invalid task ID handling.
+- Verified task persistence in JSON storage.
+
+
 ## Technologies
 - Python 3.12
 - MCP SDK 1.30.0
@@ -83,7 +107,6 @@ mcp-personal-assistant/
 ```
 
 ## Future Improvements
-- Task management tools
 - MCP resources and prompts
 - AI agent integration using Ollama
 - Streamlit chatbot interface
