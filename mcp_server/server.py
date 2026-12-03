@@ -205,6 +205,74 @@ def delete_task(task_id: int) -> str:
     return "Task not found."
 
 
+# Resource 1: Expose all saved notes
+@mcp.resource("personal-assistant://notes")
+def notes_resource() -> str:
+    """Provide all saved notes as an MCP resource."""
+
+    if not NOTES_FILE.exists():
+        return "No notes found."
+
+    notes = NOTES_FILE.read_text(encoding="utf-8").strip()
+
+    if not notes:
+        return "No notes found."
+
+    return notes
+
+
+# Resource 2: Expose all saved tasks
+@mcp.resource("personal-assistant://tasks")
+def tasks_resource() -> str:
+    """Provide all saved tasks as an MCP resource."""
+
+    tasks = load_tasks()
+
+    if not tasks:
+        return "No tasks found."
+
+    return json.dumps(tasks, indent=4)
+
+
+# Prompt 1: Review tasks
+@mcp.prompt()
+def review_tasks(tasks: str) -> str:
+    """Create a prompt to review and prioritize tasks."""
+
+    return f"""
+    You are a personal productivity assistant.
+
+    Review the following task list:
+
+    {tasks}
+
+    Please:
+    1. Identify pending tasks.
+    2. Identify completed tasks.
+    3. Suggest priorities for pending tasks.
+    4. Recommend which task to complete first.
+    """
+
+
+# Prompt 2: Summarize notes
+@mcp.prompt()
+def summarize_notes(notes: str) -> str:
+    """Create a prompt to summarize personal notes."""
+
+    return f"""
+    You are a helpful personal assistant.
+
+    Summarize the following notes:
+
+    {notes}
+
+    Please:
+    1. Identify the main topics.
+    2. Extract important information.
+    3. Present the key points as bullet points.
+    4. Keep the summary simple and clear.
+    """
+
 
 # Start the server
 if __name__ == "__main__":

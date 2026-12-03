@@ -85,6 +85,36 @@ Successfully tested using MCP Inspector:
 - Verified task persistence in JSON storage.
 
 
+## Phase 3.1: MCP Resources
+
+Implemented MCP Resources to expose stored information to MCP clients.
+
+### Implemented Resources
+- `personal-assistant://notes`: Exposes all saved notes.
+- `personal-assistant://tasks`: Exposes all saved tasks.
+
+### Testing
+Successfully tested using MCP Inspector:
+- Listed available resources.
+- Retrieved saved notes.
+- Retrieved saved tasks.
+
+## Phase 3.2: MCP Prompts
+
+Implemented reusable prompt templates using FastMCP.
+
+### Implemented Prompts
+- `review_tasks(tasks)`: Generates instructions to review and prioritize tasks.
+- `summarize_notes(notes)`: Generates instructions to summarize personal notes.
+
+### Testing
+Successfully tested using MCP Inspector:
+- Listed available prompts.
+- Tested review_tasks with task data.
+- Tested summarize_notes with sample notes.
+- Verified that prompt messages contain the supplied data and instructions.
+
+
 ## Technologies
 - Python 3.12
 - MCP SDK 1.30.0
@@ -107,6 +137,5 @@ mcp-personal-assistant/
 ```
 
 ## Future Improvements
-- MCP resources and prompts
 - AI agent integration using Ollama
 - Streamlit chatbot interface
