@@ -1,9 +1,90 @@
 import json
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse
+from html.parser import HTMLParser
 from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 
+
+class WebpageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.text_content = []
+        self.title = ""
+        self.inside_title = False
+        self.skip_content = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "title":
+            self.inside_title = True
+
+        if tag in ["script", "style", "noscript"]:
+            self.skip_content = True
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.inside_title = False
+
+        if tag in ["script", "style", "noscript"]:
+            self.skip_content = False
+
+    def handle_data(self, data):
+        if self.skip_content:
+            return
+
+        text = data.strip()
+
+        if not text:
+            return
+
+        if self.inside_title:
+            self.title += text
+        else:
+            self.text_content.append(text)
+
 # Create an MCP server
 mcp = FastMCP("Personal Assistant")
+
+
+@mcp.tool()
+def read_url(url: str) -> str:
+    """Fetch a webpage and extract its title and readable text."""
+
+    try:
+        parsed_url = urlparse(url)
+
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.hostname:
+            return "Error: Please provide a valid HTTP or HTTPS URL."
+
+        # Fetch webpage
+        request = Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+
+        with urlopen(request, timeout=10) as response:
+            content_type = response.headers.get("Content-Type", "")
+
+            if "text/html" not in content_type.lower():
+                return "Error: The URL does not point to an HTML webpage."
+
+            html = response.read(1_000_000).decode("utf-8", errors="replace")
+
+        # Extract webpage content
+        parser = WebpageParser()
+        parser.feed(html)
+
+        title = parser.title.strip() or "No title found"
+        content = " ".join(parser.text_content)
+
+        if not content:
+            return "No readable text found on this webpage."
+
+        return f"Title: {title}\n\nContent:\n{content[:5000]}"
+
+    except Exception as e:
+        return f"Error reading webpage: {str(e)}"
+
 
 # Locate the data folder
 BASE_DIR = Path(__file__).resolve().parent.parent

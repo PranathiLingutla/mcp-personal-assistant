@@ -114,6 +114,24 @@ Successfully tested using MCP Inspector:
 - Tested summarize_notes with sample notes.
 - Verified that prompt messages contain the supplied data and instructions.
 
+## Phase 3.3: URL Reader
+
+Implemented a URL Reader tool using MCP to retrieve and extract readable webpage content.
+
+### Implemented Tools
+- `read_url(url)`: Fetches a webpage and extracts its title and readable text.
+
+### Features
+- Accepts HTTP and HTTPS URLs.
+- Fetches webpage HTML content.
+- Extracts the webpage title.
+- Extracts readable text using Python HTMLParser.
+- Ignores script, style and noscript content.
+- Returns up to 5,000 characters of webpage text.
+- Handles invalid URLs and webpage retrieval errors.
+
+### Testing
+To be completed using MCP Inspector.
 
 ## Technologies
 - Python 3.12
