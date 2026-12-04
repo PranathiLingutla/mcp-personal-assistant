@@ -131,7 +131,14 @@ Implemented a URL Reader tool using MCP to retrieve and extract readable webpage
 - Handles invalid URLs and webpage retrieval errors.
 
 ### Testing
-To be completed using MCP Inspector.
+Successfully tested using MCP Inspector:
+- Provided a valid webpage URL.
+- Retrieved webpage HTML content.
+- Extracted the webpage title.
+- Retrieved readable webpage text.
+- Verified that script and style content are ignored.
+- Tested invalid URL handling.
+- Verified webpage retrieval error handling.
 
 ## Technologies
 - Python 3.12
