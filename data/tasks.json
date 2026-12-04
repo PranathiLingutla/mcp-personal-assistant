@@ -3,5 +3,25 @@
         "id": 1,
         "task": "Learn Python",
         "completed": true
+    },
+    {
+        "id": 2,
+        "task": "Test task from Python MCP Client",
+        "completed": true
+    },
+    {
+        "id": 4,
+        "task": "Test task from Python MCP Client",
+        "completed": false
+    },
+    {
+        "id": 5,
+        "task": "Test task from Python MCP Client",
+        "completed": false
+    },
+    {
+        "id": 6,
+        "task": "Test task from Python MCP Client",
+        "completed": false
     }
 ]

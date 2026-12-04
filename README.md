@@ -140,6 +140,48 @@ Successfully tested using MCP Inspector:
 - Tested invalid URL handling.
 - Verified webpage retrieval error handling.
 
+## Phase 4: Python MCP Client
+
+Implemented a Python MCP client to communicate with the Personal Assistant MCP Server using the STDIO transport.
+
+### Features
+
+- Established a connection between the Python client and MCP server.
+- Initialized the MCP session.
+- Discovered all 12 available MCP tools.
+- Called tools programmatically and retrieved their results.
+- Discovered and read MCP resources.
+- Discovered and retrieved reusable MCP prompts.
+
+### Tools Tested
+
+- Calculator: `add`, `multiply`
+- Notes: `save_note`, `read_notes`, `search_notes`
+- File Management: `list_files`, `read_file`
+- Task Management: `add_task`, `view_tasks`, `complete_task`, `delete_task`
+- URL Reader: `read_url`
+
+### Resources Tested
+
+- `personal-assistant://notes`
+- `personal-assistant://tasks`
+
+### Prompts Tested
+
+- `review_tasks`
+- `summarize_notes`
+
+### Technologies
+
+- Python asyncio
+- MCP ClientSession
+- STDIO transport
+- MCP SDK 1.30.0
+
+### Testing
+
+Successfully tested the Python MCP client and verified communication with the MCP server, tool execution, resource retrieval, and prompt retrieval.
+
 ## Technologies
 - Python 3.12
 - MCP SDK 1.30.0
@@ -151,11 +193,20 @@ Successfully tested using MCP Inspector:
 
 ```text
 mcp-personal-assistant/
+│
 ├── data/
 │   ├── sample.txt
-│   └── notes.txt
+│   ├── notes.txt
+│   └── tasks.json
+│
 ├── mcp_server/
+│   ├── __init__.py
 │   └── server.py
+│
+├── mcp_client/
+│   ├── __init__.py
+│   └── client.py
+│
 ├── .gitignore
 ├── README.md
 └── requirements.txt
