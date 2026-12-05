@@ -189,6 +189,36 @@ Successfully tested the Python MCP client and verified communication with the MC
 - MCP Inspector
 - pathlib
 
+
+## Phase 5: Local AI Integration using Ollama
+
+Integrated a locally running Large Language Model (LLM) into the MCP Personal Assistant using Ollama and Llama 3.2 (3B).
+
+### 5.1 Ollama Setup
+- Installed Ollama locally on Windows.
+- Downloaded the Llama 3.2 (3B) model.
+- Ran the model locally without using paid APIs.
+
+### 5.2 Python Integration
+- Installed the Ollama Python library.
+- Connected Python applications to the locally running Llama 3.2 model.
+- Tested AI responses through Python.
+
+### 5.3 MCP and Ollama Integration
+- Connected the Python MCP client with Ollama.
+- Retrieved available MCP tools from the server.
+- Verified that the MCP client and local LLM work within the same application.
+
+### 5.4 Interactive AI Chatbot
+- Created a separate `chatbot.py` module.
+- Implemented an interactive command-line chatbot.
+- Maintained conversation history using message roles.
+- Enabled contextual follow-up questions.
+- Added an exit command to end the conversation.
+
+**Technologies:** Ollama, Llama 3.2 (3B), Python, MCP SDK, Local LLM Integration
+
+
 ## Project Structure
 
 ```text
@@ -205,13 +235,18 @@ mcp-personal-assistant/
 │
 ├── mcp_client/
 │   ├── __init__.py
-│   └── client.py
+│   ├── client.py
+│   ├── ai_client.py
+│   └── chatbot.py
 │
+├── test_ollama.py
 ├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
 
 ## Future Improvements
-- AI agent integration using Ollama
+- AI agent with automatic MCP tool calling
+- English-to-SQL query generator
 - Streamlit chatbot interface
+- Persistent conversation history using SQLite
