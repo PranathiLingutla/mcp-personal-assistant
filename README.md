@@ -218,6 +218,46 @@ Integrated a locally running Large Language Model (LLM) into the MCP Personal As
 
 **Technologies:** Ollama, Llama 3.2 (3B), Python, MCP SDK, Local LLM Integration
 
+## Phase 6: AI Agent with MCP Tool Calling
+
+Developed an AI agent that automatically selects and executes MCP tools based on natural-language user requests using Ollama and Llama 3.2 (3B).
+
+### 6.1 MCP Tool Discovery
+- Connected the AI agent to the MCP server using STDIO transport.
+- Retrieved all available MCP tool definitions.
+- Converted MCP tool schemas into Ollama-compatible function definitions.
+
+### 6.2 Automatic Tool Selection
+- Integrated MCP tools with Ollama's tool-calling functionality.
+- Enabled the LLM to identify the appropriate tool based on user requests.
+- Automatically generated tool arguments from natural-language instructions.
+
+### 6.3 MCP Tool Execution
+- Executed AI-selected tools through the MCP ClientSession.
+- Retrieved tool execution results from the MCP server.
+- Sent tool results back to Ollama to generate natural-language responses.
+
+### 6.4 Interactive AI Agent
+- Implemented a continuous command-line conversation loop.
+- Maintained conversation history across multiple user interactions.
+- Supported multiple tool calls during a conversation.
+- Added an exit command to terminate the session.
+
+### 6.5 Tool Testing
+
+Successfully tested all 12 MCP tools through natural-language requests:
+
+| Category | Tools |
+|---|---|
+| Calculator | `add`, `multiply` |
+| Notes | `save_note`, `read_notes`, `search_notes` |
+| File Management | `list_files`, `read_file` |
+| Task Management | `add_task`, `view_tasks`, `complete_task`, `delete_task` |
+| URL Reader | `read_url` |
+
+### Technologies
+Ollama, Llama 3.2 (3B), Python, MCP SDK 1.30.0, MCP ClientSession, STDIO Transport, Function Calling.
+
 
 ## Project Structure
 
@@ -237,7 +277,8 @@ mcp-personal-assistant/
 │   ├── __init__.py
 │   ├── client.py
 │   ├── ai_client.py
-│   └── chatbot.py
+│   ├── chatbot.py
+│   └── agent.py
 │
 ├── test_ollama.py
 ├── .gitignore
@@ -246,7 +287,6 @@ mcp-personal-assistant/
 ```
 
 ## Future Improvements
-- AI agent with automatic MCP tool calling
 - English-to-SQL query generator
 - Streamlit chatbot interface
 - Persistent conversation history using SQLite
