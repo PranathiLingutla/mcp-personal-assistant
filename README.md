@@ -259,15 +259,68 @@ Successfully tested all 12 MCP tools through natural-language requests:
 Ollama, Llama 3.2 (3B), Python, MCP SDK 1.30.0, MCP ClientSession, STDIO Transport, Function Calling.
 
 
+## Phase 7: Database Connectivity
+
+Implemented a database connectivity layer to support connections with different databases.
+
+### Features
+- Integrated SQLAlchemy for database connectivity.
+- Implemented SQLite database file connections.
+- Added MySQL connection support.
+- Implemented automatic table discovery and schema inspection.
+- Created a sample SQLite database containing customers and orders tables.
+
+### Technologies
+SQLAlchemy, SQLite, MySQL, Python
+
+## Phase 8: Streamlit Web Interface
+
+Developed an interactive web interface for the AI Personal Assistant using Streamlit.
+
+### Features
+
+**1. AI Chat**
+- Integrated Ollama and Llama 3.2 (3B) with the Streamlit interface.
+- Enabled natural-language interactions with the AI agent.
+- Integrated MCP tool calling into the chat workflow.
+- Maintained conversation history.
+- Added a Clear Chat option.
+
+**2. Notes Management**
+- Added notes through the web interface.
+- Displayed all saved notes.
+- Searched notes using keywords.
+- Connected the interface to existing MCP note management tools.
+
+**3. Task Management**
+- Created tasks through the web interface.
+- Displayed saved tasks and their completion status.
+- Marked tasks as completed.
+- Deleted tasks with confirmation.
+- Connected the interface to existing MCP task management tools.
+
+**4. Database**
+- Added a dedicated database section for database connectivity functionality.
+
+### Technologies
+Streamlit, Python, Ollama, MCP SDK
+
+
 ## Project Structure
 
 ```text
+
 mcp-personal-assistant/
 │
 ├── data/
 │   ├── sample.txt
 │   ├── notes.txt
-│   └── tasks.json
+│   ├── tasks.json
+│   └── (sample.db - generated locally)
+│
+├── database/
+│   ├── __init__.py
+│   └── db_connector.py
 │
 ├── mcp_server/
 │   ├── __init__.py
@@ -280,13 +333,16 @@ mcp-personal-assistant/
 │   ├── chatbot.py
 │   └── agent.py
 │
+├── app.py
+├── create_sample_db.py
+├── test_database.py
 ├── test_ollama.py
 ├── .gitignore
 ├── README.md
 └── requirements.txt
+
 ```
 
 ## Future Improvements
 - English-to-SQL query generator
-- Streamlit chatbot interface
 - Persistent conversation history using SQLite
