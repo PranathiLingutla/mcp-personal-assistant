@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .env
 *.db
+data/notes.txt
+data/tasks.json
+credentials.json
+token.json
