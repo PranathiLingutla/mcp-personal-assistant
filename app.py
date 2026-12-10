@@ -276,15 +276,280 @@ elif page == "Notes":
                     result = asyncio.run(
                         execute_mcp_tool(
                             "save_note",
-                            {"note": new_note}
+                            {"note": new_note.strip()}
                         )
                     )
 
                 st.success(result)
 
+                # Keep the note available for AI task extraction.
+                # Clear suggestions from the previously saved note.
+                previous_tasks = st.session_state.get(
+                    "extracted_tasks", []
+                )
+
+                for index in range(len(previous_tasks)):
+                    st.session_state.pop(
+                        f"extracted_task_{index}", None
+                    )
+                    st.session_state.pop(
+                        f"approve_task_{index}", None
+                    )
+
+                st.session_state.note_for_task_extraction = (
+                    new_note.strip()
+                )
+                st.session_state.extracted_tasks = []
+
             else:
 
                 st.warning("Please enter a note.")
+
+    st.divider()
+
+    # NOTES TO TASKS AUTOMATION
+    st.subheader("🤖 Convert Note into Tasks")
+    st.caption(
+        "Save a note, extract actionable tasks with AI, "
+        "review them, and approve the tasks you want to save."
+    )
+
+    if "note_for_task_extraction" in st.session_state:
+
+        st.write("**Note selected for analysis:**")
+        st.info(st.session_state.note_for_task_extraction)
+
+        if st.button(
+            "✨ Extract Tasks",
+            use_container_width=True,
+            key="extract_tasks_button"
+        ):
+
+            note = st.session_state.note_for_task_extraction
+
+            from datetime import date
+
+            today = date.today().isoformat()
+
+            extraction_prompt = f"""
+            Identify the actionable tasks explicitly mentioned in the note.
+
+            Today's date is {today}.
+
+            Return only valid JSON in this exact structure:
+            {{
+                "tasks": [
+                    {{
+                        "task": "Task description",
+                        "deadline": "YYYY-MM-DD or null",
+                        "priority": "High, Medium, or Low"
+                    }}
+                ]
+            }}
+
+            Instructions:
+            - Extract only clear actions that someone needs to perform.
+            - Keep each task concise and specific.
+            - Do not invent tasks or add actions that are not in the note.
+            - Extract a deadline only when the note explicitly mentions one.
+            - Convert relative dates such as tomorrow or next Friday into YYYY-MM-DD using today's date.
+            - If no deadline is mentioned, use null.
+            - Set priority to High for urgent or important tasks, Low for minor tasks, and Medium when not specified.
+            - Do not invent urgency. Use Medium when priority is unclear.
+            - If there are no actionable tasks, return {{"tasks": []}}.
+            - Return JSON only, with no Markdown or explanation.
+
+            Note:
+            {note}
+            """
+
+            with st.spinner("Llama 3.2 is identifying tasks..."):
+
+                try:
+                    response = ollama.chat(
+                        model=MODEL,
+                        messages=[
+                            {
+                                "role": "user",
+                                "content": extraction_prompt
+                            }
+                        ],
+                        format="json"
+                    )
+
+                    response_content = response["message"].content
+                    extracted_result = json.loads(response_content)
+
+                    tasks = extracted_result.get("tasks", [])
+
+                    if not isinstance(tasks, list):
+                        raise ValueError(
+                            "The AI response did not contain a task list."
+                        )
+
+                    cleaned_tasks = []
+
+                    for item in tasks:
+                        if not isinstance(item, dict):
+                            continue
+
+                        task_text = item.get("task", "")
+                        deadline = item.get("deadline")
+                        priority = item.get("priority", "Medium")
+
+                        if not isinstance(task_text, str) or not task_text.strip():
+                            continue
+
+                        if deadline in ("", None, "null", "None"):
+                            deadline = ""
+                        elif not isinstance(deadline, str):
+                            deadline = ""
+
+                        priority = str(priority).capitalize()
+                        if priority not in ["High", "Medium", "Low"]:
+                            priority = "Medium"
+
+                        cleaned_tasks.append({
+                            "task": task_text.strip(),
+                            "deadline": deadline,
+                            "priority": priority
+                        })
+
+                    st.session_state.extracted_tasks = cleaned_tasks
+
+                    # Reset widget values when a new extraction is generated.
+                    for index in range(len(cleaned_tasks)):
+                        st.session_state.pop(f"extracted_task_{index}", None)
+                        st.session_state.pop(f"deadline_task_{index}", None)
+                        st.session_state.pop(f"priority_task_{index}", None)
+                        st.session_state.pop(f"approve_task_{index}", None)
+
+                except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+                    st.session_state.extracted_tasks = []
+                    st.error(f"Could not understand the AI response: {error}")
+
+                except Exception as error:
+                    st.session_state.extracted_tasks = []
+                    st.error(f"Task extraction failed: {error}")
+
+        # Let the user review and edit the AI suggestions.
+        extracted_tasks = st.session_state.get("extracted_tasks", [])
+
+        if extracted_tasks:
+
+            st.write("### Review Suggested Tasks")
+
+            with st.form("approve_extracted_tasks_form"):
+
+                approved_tasks = []
+
+                for index, task_info in enumerate(extracted_tasks):
+
+                    st.markdown(f"**Suggested Task {index + 1}**")
+
+                    edited_task = st.text_input(
+                        "Task description",
+                        value=task_info["task"],
+                        key=f"extracted_task_{index}"
+                    )
+
+                    edited_deadline = st.text_input(
+                        "Deadline (YYYY-MM-DD; leave blank if none)",
+                        value=task_info.get("deadline", ""),
+                        key=f"deadline_task_{index}",
+                        placeholder="Example: 2026-12-15"
+                    )
+
+                    edited_priority = st.selectbox(
+                        "Priority",
+                        ["High", "Medium", "Low"],
+                        index=["High", "Medium", "Low"].index(
+                            task_info.get("priority", "Medium")
+                        ),
+                        key=f"priority_task_{index}"
+                    )
+
+                    is_approved = st.checkbox(
+                        "Approve this task",
+                        value=True,
+                        key=f"approve_task_{index}"
+                    )
+
+                    if is_approved and edited_task.strip():
+                        approved_tasks.append({
+                            "task": edited_task.strip(),
+                            "deadline": edited_deadline.strip(),
+                            "priority": edited_priority
+                        })
+
+                save_approved_button = st.form_submit_button(
+                    "Save Approved Tasks",
+                    use_container_width=True
+                )
+
+                if save_approved_button:
+
+                    if not approved_tasks:
+                        st.warning("Please approve at least one task.")
+
+                    else:
+                        saved_count = 0
+
+                        with st.spinner("Saving approved tasks..."):
+
+                            for task_info in approved_tasks:
+
+                                deadline = task_info["deadline"]
+
+                                if deadline:
+                                    try:
+                                        from datetime import date
+                                        date.fromisoformat(deadline)
+                                    except ValueError:
+                                        st.error(
+                                            f"Invalid deadline for '{task_info['task']}'. "
+                                            "Use YYYY-MM-DD."
+                                        )
+                                        continue
+
+                                result = asyncio.run(
+                                    execute_mcp_tool(
+                                        "add_task",
+                                        {
+                                            "task": task_info["task"],
+                                            "deadline": deadline,
+                                            "priority": task_info["priority"]
+                                        }
+                                    )
+                                )
+
+                                st.write(result)
+
+                                if "successfully" in result.lower():
+                                    saved_count += 1
+
+                        if saved_count:
+                            st.success(
+                                f"{saved_count} task(s) saved successfully."
+                            )
+                            st.session_state.extracted_tasks = []
+                            st.session_state.pop("tasks_result", None)
+
+                        else:
+                            st.error(
+                                "No tasks were saved. Please check the results above."
+                            )
+
+        elif "extracted_tasks" in st.session_state:
+            st.info(
+                "No actionable tasks were found. Try saving a note "
+                "that includes clear actions."
+            )
+
+    else:
+        st.info(
+            "Save a new note above to make it available for task extraction."
+        )
 
     st.divider()
 
@@ -431,8 +696,14 @@ elif page == "Tasks":
                     else "⏳ Pending"
                 )
 
+                deadline = task.get("deadline") or "Not specified"
+                priority = task.get("priority", "Not set")
+
                 st.write(
                     f"**Task {task['id']}** — {task['task']} — {status}"
+                )
+                st.caption(
+                    f"Deadline: {deadline}  |  Priority: {priority}"
                 )
 
         else:

@@ -216,12 +216,32 @@ def save_tasks(tasks):
         json.dump(tasks, file, indent=4)
 
 
+
 # Tool 8: Add a task
 @mcp.tool()
-def add_task(task: str) -> str:
-    """Add a new task."""
+def add_task(
+    task: str,
+    deadline: str = "",
+    priority: str = "Medium"
+) -> str:
+    """Add a new task with an optional deadline and priority."""
+
     if not task.strip():
         return "Task cannot be empty."
+
+    # Validate priority
+    priority = priority.capitalize()
+
+    if priority not in ["High", "Medium", "Low"]:
+        return "Invalid priority. Choose High, Medium, or Low."
+
+    # Validate deadline format
+    if deadline:
+        try:
+            from datetime import date
+            date.fromisoformat(deadline)
+        except ValueError:
+            return "Invalid deadline. Use YYYY-MM-DD format."
 
     tasks = load_tasks()
 
@@ -230,6 +250,8 @@ def add_task(task: str) -> str:
     new_task = {
         "id": new_id,
         "task": task.strip(),
+        "deadline": deadline.strip() or None,
+        "priority": priority,
         "completed": False
     }
 
